@@ -4,7 +4,7 @@
 	NOTES:
 	Date transformation functions adapted from https://stackoverflow.com/questions/23566734/date-operations-on-xsl-1-0.
 	Pickup date = the "current_date" element in the XML document + the "daysToPickup" param defined in this template.
-	This is calculated by converting current_date to its Julian Day Number (integer) equivalent via the JDN function, adding $daysToPickup, and converting the result back to a formatted date via the GD function.
+	This is calculated by converting current_date to its Julian Day Number (integer) equivalent via the JDN function, adding $daysToPickup, and converting the result back to a formatted date via the gGD function.
 -->
 	<xsl:param name="daysToPickup" select="3"/>
 	<xsl:include href="header.xsl"/>
@@ -192,82 +192,70 @@
 										
 										<!-- GT  -->
 										
-										<!-- GT BLOMMER AND BIOETHICS -->
-										<xsl:when test="contains(notification_data/request/delivery_address, 'Blommer')
-										or
-										contains(notification_data/request/delivery_address, 'Bioethics')">
-										For pickup information and instructions visit your library's website.<br/>
-										<br/>
-										</xsl:when>
-										
-										<!-- GT CAPITOL -->
-                                        <xsl:when test="contains(notification_data/request/delivery_address, 'Capitol Campus Library')">
-                                        The item will be held for you at the Service Desk until <xsl:value-of select="notification_data/request/work_flow_entity/expiration_date"/>.
-                                        <br/>
-                                        <br/>
-                                        Questions? Visit the Service Desk during <a href="https://library.georgetown.edu/hours/capitol-campus">open hours</a> or contact  <a href="mailto:accessservices@georgetown.edu">accessservices@georgetown.edu</a>
-                                        <br/>
-                                        <br/>
+                                        <!-- GT BLOMMER -->
+                                        <xsl:when test="contains(notification_data/request/delivery_address, 'Blommer')">
+                                        <p>@@note_item_held_until@@ <xsl:value-of select="notification_data/request/work_flow_entity/expiration_date"/>.</p>                                    
+                                        <p>Questions? Please reply to this notice or contact <a href="mailto:accessservices@georgetown.edu">AccessServices@georgetown.edu</a>.</p>
                                         </xsl:when>
-										
-										<!-- GT LAUINGER -->
-										<xsl:when test="contains(notification_data/request/delivery_address, 'Lauinger')">
-											<xsl:choose>
-												<xsl:when test="contains(notification_data/request/request_type, 'BOOKING')">
-												Your booked item will be held until the circulation desk closes on your requested pick up day.
-												</xsl:when>
-												<xsl:otherwise>
-												@@note_item_held_until@@ <xsl:value-of select="notification_data/request/work_flow_entity/expiration_date"/>.
-												</xsl:otherwise>
-											</xsl:choose>
-											<br/>
-											<br/>
-											Questions? Please reply to this notice or contact <a href="mailto:accessservices@georgetown.edu">accessservices@georgetown.edu</a>
-											<br/>
-											<br/>
-										</xsl:when>
-										
-										<!--  Cindy had this additional stanza under her version of notice.  I don't believe it can be accessed   
-											<xsl:when test="contains(notification_data/request/delivery_address, 'Lauinger')">
-												<xsl:if test="notification_data/request/work_flow_entity/expiration_date">
-														@@note_item_held_until@@ <xsl:value-of select="notification_data/request/work_flow_entity/expiration_date"/>.
-												</xsl:if><br/>
-												Questions? Please reply to this notice or contact <a href="mailto:accessservices@georgetown.edu">accessservices@georgetown.edu</a><br/><br/>
-										   </xsl:when>
-										 -->
-										
-										<!--  GT Hilltop OFFICE DELIVERY -->
-										<xsl:when test="contains(notification_data/request/delivery_address, 'Office Delivery (Hilltop')">
-											<xsl:choose>
-												<xsl:when test="contains(notification_data/user_for_printing/title, 'WRLCFaculty')">
-												You requested Office Delivery for this item, so we will bring it to your office within the next few business days.
-												</xsl:when>
-												<xsl:otherwise>
-													<b>Please visit the Lauinger Service Desk to collect your item.</b> @@note_item_held_until@@ <xsl:value-of select="notification_data/request/work_flow_entity/expiration_date"/>.
-												</xsl:otherwise>
-											</xsl:choose>
-											<br/>
-											<br/>
-											Questions? Please reply to this notice or contact <a href="mailto:accessservices@georgetown.edu">accessservices@georgetown.edu</a>
-											<br/>
-											<br/>
-										</xsl:when>
-										
-										 <!--  GT Capitol Campus OFFICE DELIVERY -->
+                                        
+                                        <!-- GT BIOETHICS -->                                        
+                                        <xsl:when test="contains(notification_data/request/delivery_address, 'Bioethics')">
+                                        <p>@@note_item_held_until@@ <xsl:value-of select="notification_data/request/work_flow_entity/expiration_date"/>.</p>
+                                        <p>Questions? Please reply to this notice or contact <a href="mailto:bioethics@georgetown.edu">bioethics@georgetown.edu</a>.</p>
+                                        </xsl:when>
+                                        
+                                        <!-- GT CAPITOL -->
+                                        <xsl:when test="contains(notification_data/request/delivery_address, 'Capitol Campus Library')">
+                                            <xsl:choose>
+                                                <xsl:when test="contains(notification_data/request/request_type, 'BOOKING')">
+                                                    <p>Your booked item will be held until the circulation desk closes on your requested pick up day.</p>
+                                                </xsl:when>
+                                                <xsl:otherwise>
+                                            <p>The item below can be picked up from the hold shelf during the <a href="https://library.georgetown.edu/hours/111-mass">Capitol Campus Library Self-Service hours</a>.</p>
+                                            <p>Look for pickup number <b><xsl:value-of select="/notification_data/user_for_printing/identifiers/code_value/value"/></b></p>
+                                            <p><b>This item has been checked out to your account.</b> It will be held for you on the hold shelf until <xsl:value-of select="notification_data/request/work_flow_entity/expiration_date"/>.</p>
+                                                </xsl:otherwise>
+                                            </xsl:choose>
+                                        <p>Questions? Visit the Capitol Campus Library Service Desk during <a href="https://library.georgetown.edu/hours/capitol-campus">open hours</a> or contact <a href="mailto:accessservices@georgetown.edu">AccessServices@georgetown.edu</a>.</p>
+                                        </xsl:when>
+                                        
+                                        <!-- GT LAUINGER -->
+                                        <xsl:when test="contains(notification_data/request/delivery_address, 'Lauinger')">
+                                        <p>    <xsl:choose>
+                                                <xsl:when test="contains(notification_data/request/request_type, 'BOOKING')">
+                                                Your booked item will be held until the circulation desk closes on your requested pick up day.
+                                                </xsl:when>
+                                                <xsl:otherwise>
+                                                @@note_item_held_until@@ <xsl:value-of select="notification_data/request/work_flow_entity/expiration_date"/>.
+                                                </xsl:otherwise>
+                                            </xsl:choose></p>
+                                            <p>Questions? Please reply to this notice or contact <a href="mailto:accessservices@georgetown.edu">AccessServices@georgetown.edu</a>.</p>
+                                        </xsl:when>
+
+                                        <!--  GT Hilltop OFFICE DELIVERY -->
+                                        <xsl:when test="contains(notification_data/request/delivery_address, 'Office Delivery (Hilltop')">
+                                            <xsl:choose>
+                                                <xsl:when test="contains(notification_data/user_for_printing/title, 'WRLCFaculty')">
+                                                <p>You requested Office Delivery for this item, so we will bring it to your office within the next few business days.</p>
+                                                </xsl:when>
+                                                <xsl:otherwise>
+                                                    <p><b>Please visit the Lauinger Service Desk to collect your item.</b> @@note_item_held_until@@ <xsl:value-of select="notification_data/request/work_flow_entity/expiration_date"/>.</p>
+                                                </xsl:otherwise>
+                                            </xsl:choose>
+                                            <p>Questions? Please reply to this notice or contact <a href="mailto:accessservices@georgetown.edu">AccessServices@georgetown.edu</a>.</p>
+                                        </xsl:when>
+                                        
+                                         <!--  GT Capitol Campus OFFICE DELIVERY -->
                                         <xsl:when test="contains(notification_data/request/delivery_address, 'Office Delivery (Capitol')">
                                             <xsl:choose>
                                                 <xsl:when test="contains(notification_data/user_for_printing/title, 'WRLCFaculty')">
-                                                You requested Office Delivery for this item, so we will bring it to your office within the next few business days.
+                                                <p>You requested Office Delivery for this item, so we will bring it to your office within the next few business days.</p>
                                                 </xsl:when>
                                                 <xsl:otherwise>
-                                                    <b>Please visit the Capitol Campus Library Service Desk during <a href="https://library.georgetown.edu/hours/capitol-campus">open hours</a> to collect your item.</b> @@note_item_held_until@@ <xsl:value-of select="notification_data/request/work_flow_entity/expiration_date"/>.
+                                                    <p><b>Please visit the Capitol Campus Library Service Desk during <a href="https://library.georgetown.edu/hours/capitol-campus">open hours</a> to collect your item.</b> @@note_item_held_until@@ <xsl:value-of select="notification_data/request/work_flow_entity/expiration_date"/>.</p>
                                                 </xsl:otherwise>
                                             </xsl:choose>
-                                            <br/>
-                                            <br/>
-                                            Questions? Please reply to this notice or contact <a href="mailto:accessservices@georgetown.edu">accessservices@georgetown.edu</a>
-                                            <br/>
-                                            <br/>
+                                            <p>Questions? Please reply to this notice or contact <a href="mailto:accessservices@georgetown.edu">AccessServices@georgetown.edu</a>.</p>
                                         </xsl:when>
 										
 										<!--  GT QATAR -->
@@ -489,6 +477,7 @@
 							
 							<!-- location where GELMAN wants instructions  -->
 							<xsl:choose>
+								
 								<!-- Gelman specific  -->
 								<xsl:when test="contains(notification_data/request/assigned_unit_name, 'Special Collections')">
 									<!-- do nothing, place holder if Gelman wants message moved  -->
@@ -506,13 +495,14 @@
 									<!--  do nothing, place holder if Gelman wants message moved   -->
 								</xsl:when>
 								
+								<!--GW Gelman -->
 								<xsl:when test="contains(notification_data/request/delivery_address, 'Gelman')">
 									<tr>
 										<td>
 										You may pick up your item(s) at the Check Out desk during staffed <a href="https://library.gwu.edu/hours">hours</a>.
 										<br/>
 										<br/>
-										<B>Alternatively</B>, for your convenience, you may use the following link to schedule your book pickup outside of normal staffed hours at Gelman Library - <a href="https://booking.library.gwu.edu/reserve/Gelmanpickup">https://booking.library.gwu.edu/reserve/Gelmanpickup</a>
+										<B>Alternatively</B>, for your convenience, you may use the following link to schedule your book pickup outside of normal staffed hours at Gelman Library - <a href="https://booking.library.gwu.edu/reserve/carryout">https://booking.library.gwu.edu/reserve/carryout</a>
 										<br/>
 										<br/>
 										If you are expecting multiple items, you may wish to wait to schedule your appointment until all items have arrived. You will receive separate  notice for each item you have requested when the item is available to check out.  Please check your <a href="https://wrlc-gwu.primo.exlibrisgroup.com/discovery/login?vid=01WRLC_GWA:live">My Library Account</a> for the statuses of your other item requests prior to scheduling an appointment for book pickup. We will consolidate all your items into one pickup appointment for your convenience. Please wait for an approval confirmation prior to coming to the Carry Out Desk.
@@ -524,9 +514,26 @@
 									</tr>
 								</xsl:when>
 								
-							<!-- GW GELMAN HVAC CLOSURE 2026 --> 
+							<!-- Previously used for GW GELMAN HVAC INTERIM CLOSURE 2026, To be used August 14th to August 24th for GW
+								<xsl:when test="contains(notification_data/request/delivery_address, 'Gelman')">
+							    	<tr>
+							    	    <td>
+							    	    Between August 15th and August 23rd, <b>Gelman Library is still closed</b> but we are offering appointment pickup on the Kogan Plaza patio, directly outside the front doors.  Please use this link to schedule a pickup time-<a href="https://booking.library.gwu.edu/reserve/Gelmanpickup">https://booking.library.gwu.edu/reserve/Gelmanpickup</a>.
+							    	    <br/>
+							    	    <br/>
+							    	     If you are expecting multiple items, you may wish to wait to schedule your appointment until all items have arrived. You will receive separate notice for each item you have requested when the item is available to check out.  Please check your <a href="https://wrlc-gwu.primo.exlibrisgroup.com/discovery/login?vid=01WRLC_GWA:live">My Library Account</a> for the statuses of your other item requests prior to scheduling an appointment for book pickup. We will consolidate all your items into one pickup appointment for your convenience.   
+							    	    <br/>
+							    	    <br/>
+							    	    Please wait for an approval confirmation email prior to coming to collect items at Gelman Library.  Books will be available for pickup from a cart to the right of the revolving doors at the top of the steps.
+							    	    <br/>
+							    	    <br/>
+							    	    NOTE* Only one appointment is needed if you receive multiple notices in the same period of time. You will be able to pick up all of your items at the selected appointment time. 
+							    	    </td>
+							    	</tr>	
+							   </xsl:when>-->
+						     <!-- GW GELMAN HVAC INTERIM CLOSURE 2026-->
 								<xsl:when test="contains(notification_data/request/delivery_address, 'Temporary Pickup Location GW Law Library (Summer 2026)')">
-									<tr>
+								    <tr>
 									    <td>
                                         Between May 9th, 2026  and mid August, <b>Gelman Library is closed</b> but you may schedule an appointment to pick up your items at Burns Law Library.  Please use this link to schedule a pickup time : <a href="https://booking.library.gwu.edu/space/131160">https://booking.library.gwu.edu/reserve/Gelmanpickup</a>
                                         <br/>
@@ -540,8 +547,7 @@
                                         NOTE* Only one appointment is needed if you receive multiple notices in the same period of time. You will be able to pick up all of your items at the selected appointment time. 
                                         </td>
                                     </tr>
-                                </xsl:when>
-								
+                                </xsl:when>    
 								<xsl:otherwise>
 									<!-- do nothing  -->
 								</xsl:otherwise>
